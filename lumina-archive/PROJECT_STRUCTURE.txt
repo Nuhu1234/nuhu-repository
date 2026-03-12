@@ -1,0 +1,209 @@
+LUMINA ARCHIVE - PROJECT STRUCTURE
+==================================
+
+lumina-archive/
+│
+├── 📄 Configuration Files
+│   ├── package.json                  # Dependencies and scripts
+│   ├── tsconfig.json                 # TypeScript configuration
+│   ├── tailwind.config.ts            # Tailwind CSS theme
+│   ├── postcss.config.mjs            # PostCSS plugins
+│   ├── next.config.js                # Next.js configuration
+│   ├── .env.example                  # Environment variables template
+│   ├── .env.local                    # Local environment variables (SECRET)
+│   ├── .gitignore                    # Git ignore rules
+│   │
+│
+├── 📚 Documentation
+│   ├── README.md                     # Main documentation
+│   ├── SETUP_GUIDE.md                # Detailed setup instructions
+│   ├── QUICK_START.md                # 5-minute quick start
+│   └── PROJECT_STRUCTURE.txt         # This file
+│
+├── 📁 app/
+│   ├── layout.tsx                    # Root layout (imports Google Sign-In script)
+│   ├── page.tsx                      # Main dashboard page (everything here!)
+│   ├── globals.css                   # Global styles, animations, glassmorphism
+│   └── next-env.d.ts                 # TypeScript definitions (auto-generated)
+│
+├── 🎨 components/
+│   ├── Hero.tsx                      # Landing hero section
+│   │   └── Features: Sparkles icon, gradient text, feature highlights
+│   │
+│   ├── Navigation.tsx                # Top navigation bar
+│   │   └── Features: Search, category filters, user profile, logout
+│   │
+│   ├── DocumentCard.tsx              # Individual document card
+│   │   └── Features: Icon, sync status, date, download/open buttons
+│   │
+│   ├── DocumentGrid.tsx              # Grid container for cards
+│   │   └── Features: Responsive grid, loading state, empty state
+│   │
+│   └── FAB.tsx                       # Floating Action Button
+│       └── Features: Quick upload, sync now, expandable menu
+│
+├── 🎯 hooks/
+│   ├── useGoogleAuth.ts              # Google Sign-In integration
+│   │   ├── handleSignIn()            # Processes sign-in
+│   │   ├── logout()                  # Clears user session
+│   │   └── decodeToken()             # Decodes JWT token
+│   │
+│   └── useGoogleDrive.ts             # Google Drive API integration
+│       ├── fetchFiles()              # Fetch from Google Drive
+│       ├── categorizeFile()          # Auto-categorize by filename
+│       ├── searchFiles()             # Client-side search
+│       ├── downloadFile()            # Download to local machine
+│       └── openPicker()              # Google Picker for uploads
+│
+└── 🚀 Getting Started
+    1. Read QUICK_START.md            # (5 minutes)
+    2. Follow SETUP_GUIDE.md          # (Full instructions)
+    3. npm install                    # Install dependencies
+    4. Copy .env.example → .env.local # Add credentials
+    5. npm run dev                    # Start development
+    6. Open http://localhost:3000     # Visit dashboard
+
+KEY TECHNOLOGIES
+================
+• Framework: Next.js 15 (React 18)
+• Styling: Tailwind CSS + Custom CSS
+• Icons: Lucide React
+• Language: TypeScript
+• Auth: Google Identity Services
+• Storage: Google Drive API
+• State: React Hooks
+
+FILE DEPENDENCIES FLOW
+=======================
+
+User visits → app/page.tsx
+           ├─ Calls useGoogleAuth() hook
+           ├─ Renders Hero.tsx (if not logged in)
+           ├─ Calls useGoogleDrive() hook (if logged in)
+           ├─ Renders Navigation.tsx
+           ├─ Renders DocumentGrid.tsx
+           │         └─ Renders DocumentCard.tsx × N
+           ├─ Renders FAB.tsx
+           └─ Styles from app/globals.css
+
+FEATURE MAPPING
+================
+
+Login Flow:
+  app/page.tsx → useGoogleAuth.ts → Hero.tsx → Google Sign-In
+
+Dashboard Display:
+  app/page.tsx → useGoogleDrive.ts → Navigation.tsx + DocumentGrid.tsx
+
+File Filtering & Search:
+  Navigation.tsx (search input) → app/page.tsx (filters files) → DocumentGrid.tsx
+
+File Actions:
+  DocumentCard.tsx → useGoogleDrive.ts → downloadFile() or openPicker()
+
+FAB Actions:
+  FAB.tsx → openPicker() or fetchFiles()
+
+CUSTOMIZATION POINTS
+====================
+
+Colors:
+  → tailwind.config.ts (accent.blue, accent.purple)
+
+Categories:
+  → useGoogleDrive.ts (categorizeFile function)
+  → Navigation.tsx (category buttons)
+
+Grid Layout:
+  → DocumentGrid.tsx (className with grid-cols-X)
+
+Icons:
+  → components/ (import different lucide-react icons)
+
+Animations:
+  → app/globals.css (@keyframes definitions)
+
+PRODUCTION CHECKLIST
+====================
+
+□ Google Cloud Project created
+□ APIs enabled (Drive, Sign-In)
+□ OAuth credentials configured
+□ Redirect URIs added to Google Cloud
+□ .env.local configured with real credentials
+□ Tested locally with npm run dev
+□ Built successfully with npm run build
+□ Deployed to Vercel or Netlify
+□ Environment variables set on hosting platform
+□ Updated redirect URIs for production domain
+□ Tested sign-in on production URL
+□ Tested file operations on production URL
+
+DEBUG TIPS
+==========
+
+Can't see files?
+  → Check browser console for errors
+  → Click "Refresh Documents" button
+  → Verify Google Drive has files
+
+Sign-in not working?
+  → Check NEXT_PUBLIC_GOOGLE_CLIENT_ID in .env.local
+  → Clear browser cookies
+  → Check Google Cloud redirect URIs match localhost:3000
+
+Styling issues?
+  → Check tailwind.config.ts
+  → Clear .next folder and rebuild
+  → Check app/globals.css for typos
+
+API errors?
+  → Check browser Network tab
+  → Verify Google APIs are enabled
+  → Check authentication token is valid
+
+DEPLOYMENT
+==========
+
+Vercel:
+  1. Push to GitHub
+  2. Go to vercel.com
+  3. Import repository
+  4. Add environment variables
+  5. Deploy (automatic on future commits)
+
+Netlify:
+  1. Push to GitHub
+  2. Go to netlify.com
+  3. Connect repository
+  4. Build: npm run build
+  5. Publish: .next
+  6. Add environment variables
+  7. Deploy
+
+For detailed instructions, see SETUP_GUIDE.md
+
+FUTURE FEATURES (IDEAS)
+=======================
+
+□ Real-time collaborative editing
+□ Offline mode with caching
+□ File upload with progress bar
+□ Sharing documents with others
+□ Star/favorite documents
+□ Document tags and metadata
+□ Dark/light theme toggle
+□ PDF preview in-app
+□ Document version history
+□ Comments and annotations
+□ Keyboard shortcuts
+□ Drag-and-drop upload
+□ File compression before upload
+□ Integration with other cloud providers
+
+==================================================
+Happy coding! 🚀
+
+Questions? Check README.md and SETUP_GUIDE.md
+for comprehensive documentation.
+==================================================
